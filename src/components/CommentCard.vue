@@ -1,6 +1,5 @@
 <template>
     <div class="flex space-x-3 py-3">
-        <!-- Avatar del usuario -->
         <RouterLink :to="`/profile/${createSlugFromDisplayName(comment.display_name)}`">
             <div class="w-8 h-8 rounded-full bg-gradient-to-r from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold flex-shrink-0">
                 <img
@@ -14,7 +13,6 @@
             </div>
         </RouterLink>
 
-        <!-- Contenido del comentario -->
         <div class="flex-1 min-w-0">
             <div class="bg-gray-700 rounded-lg px-3 py-2">
                 <div class="flex items-center justify-between mb-1">
@@ -25,8 +23,7 @@
                         {{ comment.display_name || 'Usuario' }}
                     </RouterLink>
 
-                    <!-- Botón de opciones (solo si es el autor o Admin) -->
-                    <div v-if="isOwnComment && !isEditing" class="relative">
+                    <div v-if="isOwnComment && !isEditing" class="relative" ref="optionsContainer">
                         <button
                             @click="showOptions = !showOptions"
                             class="p-1 hover:bg-gray-600 rounded-full transition-colors"
@@ -53,7 +50,6 @@
                     </div>
                 </div>
 
-                <!-- Modo edición -->
                 <div v-if="isEditing">
                     <textarea
                         v-model="editContent"
@@ -81,13 +77,11 @@
                     </div>
                 </div>
 
-                <!-- Modo visualización -->
                 <p v-else class="text-sm text-gray-300 whitespace-pre-wrap break-words">
                     {{ comment.content }}
                 </p>
             </div>
 
-            <!-- Fecha -->
             <div class="mt-1 px-3">
                 <span class="text-xs text-gray-400">{{ formattedDate }}</span>
             </div>
@@ -122,17 +116,18 @@ export default {
             isSaving: false
         };
     },
+    // AÑADIDO: Escuchar clics globales
+    mounted() {
+        document.addEventListener('click', this.handleClickOutside);
+    },
+    // AÑADIDO: Limpiar evento
+    beforeUnmount() {
+        document.removeEventListener('click', this.handleClickOutside);
+    },
     computed: {
-        /**
-         * Si el comentario pertenece al usuario actual O si es Admin
-         */
         isOwnComment() {
             return this.comment.user_id === this.currentUserId || this.isAdmin;
         },
-
-        /**
-         * Iniciales del autor
-         */
         authorInitials() {
             if (this.comment.display_name) {
                 return this.comment.display_name
@@ -144,13 +139,8 @@ export default {
             }
             return 'U';
         },
-
-        /**
-         * Fecha formateada
-         */
         formattedDate() {
             if (!this.comment.created_at) return '';
-
             const date = new Date(this.comment.created_at);
             const now = new Date();
             const diffTime = Math.abs(now - date);
@@ -172,6 +162,12 @@ export default {
         }
     },
     methods: {
+        // AÑADIDO: Método para cerrar si el clic es fuera del contenedor
+        handleClickOutside(event) {
+            if (this.showOptions && this.$refs.optionsContainer && !this.$refs.optionsContainer.contains(event.target)) {
+                this.showOptions = false;
+            }
+        },
         startEditing() {
             this.showOptions = false;
             this.editContent = this.comment.content;
@@ -182,23 +178,18 @@ export default {
                 }
             });
         },
-
         cancelEditing() {
             this.isEditing = false;
             this.editContent = '';
         },
-
         async saveEdit() {
             if (!this.editContent.trim() || this.isSaving) return;
-
             this.isSaving = true;
             this.$emit('save', {
                 commentId: this.comment.id,
                 content: this.editContent.trim()
             });
         },
-
-        // Método para resetear el estado después de guardar (llamado desde el padre)
         resetEditState(success = true) {
             this.isSaving = false;
             if (success) {
@@ -206,14 +197,12 @@ export default {
                 this.editContent = '';
             }
         },
-
         handleDelete() {
             this.showOptions = false;
             if (confirm('¿Estás seguro de que quieres eliminar este comentario?')) {
                 this.$emit('delete', this.comment.id);
             }
         },
-
         handleImageError(event) {
             event.target.style.display = 'none';
         }

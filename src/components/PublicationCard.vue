@@ -1,9 +1,7 @@
 <template>
     <article class="bg-gray-800 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200 overflow-hidden">
-        <!-- Header de la publicación -->
         <div class="p-6">
             <div class="flex items-start justify-between mb-4">
-                <!-- Info del autor -->
                 <div class="flex items-center space-x-3">
                     <RouterLink :to="`/profile/${createSlugFromDisplayName(publication.display_name)}`">
                         <div class="w-10 h-10 rounded-full bg-gradient-to-r from-purple-500 to-pink-600 flex items-center justify-center text-white font-bold">
@@ -34,8 +32,7 @@
                     </div>
                 </div>
 
-                <!-- Botón de opciones (solo si es el autor) -->
-                <div v-if="isOwnPublication" class="relative">
+                <div v-if="isOwnPublication" class="relative" ref="menuContainer">
                     <button
                         @click="showOptions = !showOptions"
                         class="p-2 hover:bg-gray-700 rounded-full transition-colors"
@@ -62,7 +59,6 @@
                 </div>
             </div>
 
-            <!-- Contenido de la publicación -->
             <div class="mb-4">
                 <h2 class="text-xl font-bold text-white mb-3">
                     {{ publication.title }}
@@ -71,7 +67,6 @@
                     {{ publication.content }}
                 </p>
 
-                <!-- Imagen de la publicación -->
                 <div v-if="publication.image_url" class="mt-4">
                     <img
                         :src="publication.image_url"
@@ -83,7 +78,6 @@
                 </div>
             </div>
 
-            <!-- Acciones de la publicación -->
             <div class="flex items-center space-x-6 pt-4 border-t border-gray-700">
                 <button
                     @click="handleLike"
@@ -127,7 +121,6 @@
                 </button>
             </div>
 
-            <!-- Sección de comentarios -->
             <transition
                 enter-active-class="transition ease-out duration-200"
                 enter-from-class="opacity-0 -translate-y-2"
@@ -145,7 +138,6 @@
             </transition>
         </div>
 
-        <!-- Modal para imagen en tamaño completo -->
         <Teleport to="body">
             <transition
                 enter-active-class="transition ease-out duration-200"
@@ -180,7 +172,6 @@
             </transition>
         </Teleport>
 
-        <!-- Modal de confirmación de eliminación -->
         <Teleport to="body">
             <transition
                 enter-active-class="transition ease-out duration-300"
@@ -195,63 +186,33 @@
                     class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4"
                     @click="cancelDelete"
                 >
-                    <transition
-                        enter-active-class="transition ease-out duration-300"
-                        enter-from-class="opacity-0 scale-95"
-                        enter-to-class="opacity-100 scale-100"
-                        leave-active-class="transition ease-in duration-200"
-                        leave-from-class="opacity-100 scale-100"
-                        leave-to-class="opacity-0 scale-95"
+                    <div
+                        @click.stop
+                        class="bg-gray-800 rounded-lg shadow-xl max-w-md w-full p-6"
                     >
-                        <div
-                            @click.stop
-                            class="bg-gray-800 rounded-lg shadow-xl max-w-md w-full p-6"
-                        >
-                            <div class="flex items-center justify-center mb-4">
-                                <div class="w-12 h-12 rounded-full bg-red-900/30 flex items-center justify-center">
-                                    <svg class="w-6 h-6 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
-                                    </svg>
-                                </div>
-                            </div>
-
-                            <h3 class="text-lg font-semibold text-white text-center mb-2">
-                                ¿Eliminar publicación?
-                            </h3>
-
-                            <div class="mb-6">
-                                <p class="text-sm text-gray-300 text-center mb-3">
-                                    Estás por eliminar la siguiente publicación:
-                                </p>
-                                <div class="bg-gray-700 rounded-lg p-3 border border-gray-600">
-                                    <p class="text-sm font-medium text-white line-clamp-2">
-                                        {{ publication.title }}
-                                    </p>
-                                    <p class="text-xs text-gray-400 mt-1">
-                                        {{ getCategoryIcon(publication.category) }} {{ getCategoryName(publication.category) }}
-                                    </p>
-                                </div>
-                                <p class="text-sm text-gray-300 text-center mt-3">
-                                    Esta acción no se puede deshacer.
-                                </p>
-                            </div>
-
-                            <div class="flex gap-3">
-                                <button
-                                    @click="cancelDelete"
-                                    class="flex-1 px-4 py-2 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600 transition-colors font-medium"
-                                >
-                                    Cancelar
-                                </button>
-                                <button
-                                    @click="confirmDelete"
-                                    class="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-medium"
-                                >
-                                    Eliminar
-                                </button>
+                        <div class="flex items-center justify-center mb-4">
+                            <div class="w-12 h-12 rounded-full bg-red-900/30 flex items-center justify-center">
+                                <svg class="w-6 h-6 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                                </svg>
                             </div>
                         </div>
-                    </transition>
+                        <h3 class="text-lg font-semibold text-white text-center mb-2">¿Eliminar publicación?</h3>
+                        <div class="mb-6">
+                            <p class="text-sm text-gray-300 text-center mb-3">Estás por eliminar la siguiente publicación:</p>
+                            <div class="bg-gray-700 rounded-lg p-3 border border-gray-600">
+                                <p class="text-sm font-medium text-white line-clamp-2">{{ publication.title }}</p>
+                                <p class="text-xs text-gray-400 mt-1">
+                                    {{ getCategoryIcon(publication.category) }} {{ getCategoryName(publication.category) }}
+                                </p>
+                            </div>
+                            <p class="text-sm text-gray-300 text-center mt-3">Esta acción no se puede deshacer.</p>
+                        </div>
+                        <div class="flex gap-3">
+                            <button @click="cancelDelete" class="flex-1 px-4 py-2 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600 transition-colors font-medium">Cancelar</button>
+                            <button @click="confirmDelete" class="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-medium">Eliminar</button>
+                        </div>
+                    </div>
                 </div>
             </transition>
         </Teleport>
@@ -301,6 +262,7 @@ export default {
         };
     },
     async mounted() {
+        // Lógica de Avatar
         if (this.publication.avatar_url && !this.publication.avatar_url.includes('token=')) {
             const { url, error } = await getSignedUrlForImage(this.publication.avatar_url);
             if (!error && url) {
@@ -309,13 +271,18 @@ export default {
         }
         // Cargar conteo de comentarios
         await this.loadCommentsCount();
+
+        // AÑADIDO: Event Listener para cerrar el menú al hacer clic fuera
+        document.addEventListener('click', this.handleClickOutside);
+    },
+    // AÑADIDO: Limpiar el listener cuando el componente se destruye
+    beforeUnmount() {
+        document.removeEventListener('click', this.handleClickOutside);
     },
     computed: {
-        // Permite editar/eliminar si es el autor O si es Admin
         isOwnPublication() {
             return this.publication.user_id === this.currentUserId || this.isAdmin;
         },
-
         authorInitials() {
             if (this.publication.display_name) {
                 return this.publication.display_name
@@ -327,10 +294,8 @@ export default {
             }
             return 'U';
         },
-
         formattedDate() {
             if (!this.publication.created_at) return '';
-
             const date = new Date(this.publication.created_at);
             const now = new Date();
             const diffTime = Math.abs(now - date);
@@ -352,69 +317,61 @@ export default {
         }
     },
     methods: {
+        // AÑADIDO: Lógica para detectar el clic exterior
+        handleClickOutside(event) {
+            if (this.showOptions && this.$refs.menuContainer && !this.$refs.menuContainer.contains(event.target)) {
+                this.showOptions = false;
+            }
+        },
         handleEdit() {
             this.showOptions = false;
             this.$emit('edit', this.publication);
         },
-
         handleDelete() {
             this.showOptions = false;
             this.showDeleteConfirmation = true;
         },
-
         confirmDelete() {
             this.showDeleteConfirmation = false;
             this.$emit('delete', this.publication.id);
         },
-
         cancelDelete() {
             this.showDeleteConfirmation = false;
         },
-
         handleLike() {
             this.$emit('like', this.publication.id);
         },
-
         handleBookmark() {
             this.$emit('bookmark', this.publication.id);
         },
-
         handleShare() {
             this.$emit('share', this.publication);
         },
-
         handleAvatarError(event) {
             event.target.style.display = 'none';
         },
-
         handleImageError(event) {
-            console.error('Error loading publication image:', this.publication.image_url);
+            console.error('Error loading image:', this.publication.image_url);
             setTimeout(() => {
                 event.target.src = this.publication.image_url + '?retry=' + Date.now();
             }, 1000);
         },
-
         openImageModal() {
             this.showImageModal = true;
         },
-
         closeImageModal() {
             this.showImageModal = false;
         },
-
         toggleComments() {
             this.showComments = !this.showComments;
         },
-
         async loadCommentsCount() {
             const { count } = await getCommentsCount(this.publication.id);
             this.commentsCount = count;
         },
-
         handleCommentAdded() {
             this.commentsCount++;
         },
-
         handleCommentDeleted() {
             this.commentsCount = Math.max(0, this.commentsCount - 1);
         }
